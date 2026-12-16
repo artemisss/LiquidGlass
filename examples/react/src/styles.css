@@ -1,0 +1,21 @@
+:root { color-scheme: dark; font-family: 'Avenir Next', Avenir, 'Segoe UI', sans-serif; background: #10131c; color: #f7f5f2; font-synthesis: none; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+.scene { min-height: 100vh; position: relative; overflow: hidden; padding: 9vh max(8vw, 24px) 28px; display: grid; grid-template-columns: minmax(240px, .7fr) minmax(380px, 1.3fr); gap: 5vw; align-items: center; background: radial-gradient(ellipse at 70% 48%, #25344d 0, #151d2b 40%, #10131c 75%); }
+.scene__glow { position: absolute; width: 440px; height: 440px; border-radius: 50%; filter: blur(80px); opacity: .18; pointer-events: none; }
+.scene__glow--one { top: -260px; right: 12%; background: #f16f55; }
+.scene__glow--two { bottom: -300px; left: 20%; background: #537ddd; }
+.intro, .artwork { position: relative; z-index: 1; }
+.intro { max-width: 420px; padding-bottom: 5vh; }
+h1 { margin: 24px 0 20px; font: 500 clamp(42px, 6vw, 76px)/1.02 'Iowan Old Style', 'Baskerville', Georgia, serif; letter-spacing: -.045em; }
+.intro p { color: #aab4c3; line-height: 1.75; font-size: 14px; max-width: 340px; }
+.artwork { aspect-ratio: 1; width: 100%; max-width: 720px; overflow: hidden; border-radius: 36px; box-shadow: 0 38px 100px #05070c88; isolation: isolate; }
+.artwork__image { width: 100%; height: 100%; object-fit: cover; display: block; }
+.glass-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.control { display: block; margin-top: 40px; max-width: 290px; color: #dce3ed; font-size: 12px; }
+.control__top { display: flex; justify-content: space-between; margin-bottom: 12px; }
+.control output { color: #9daec4; font-variant-numeric: tabular-nums; }
+.control input { width: 100%; accent-color: #b7c8e3; cursor: pointer; }
+.glass-fallback { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(80%, 350px); padding: 18px 22px; border: 1px solid #ffffff44; border-radius: 24px; background: #192437cc; color: #f7f5f2; font-size: 13px; line-height: 1.6; backdrop-filter: blur(18px); }
+@media (max-width: 760px) { .scene { grid-template-columns: 1fr; gap: 32px; padding-top: 56px; padding-bottom: 72px; } .intro { padding-bottom: 0; } .intro p { max-width: 420px; } }
+@media (max-width: 460px) { .artwork { border-radius: 24px; } }

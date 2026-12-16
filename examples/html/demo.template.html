@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+  <title>Liquid Glass · Clarity</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; color: #f5f5f7; background: #101117; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 760px; padding: 46px 20px; margin: auto; }
+    h1 { margin: 0; font-size: clamp(42px, 8vw, 72px); letter-spacing: -.07em; line-height: 1; }
+    p { max-width: 58ch; line-height: 1.55; color: #c4c6d0; }
+    figure { position: relative; overflow: hidden; aspect-ratio: 1; margin: 26px 0 0; border-radius: 26px; background: #23315c; }
+    figure > * { position: absolute; inset: 0; width: 100%; }
+    figure img { height: 100%; object-fit: cover; transform-origin: 40.3% 3%; transform: scale(1.15705); }
+    liquid-glass { visibility: hidden; }
+    figure[data-ready] liquid-glass { visibility: visible; }
+    figure[data-ready] .fallback-lens { display: none; }
+    figure .fallback-lens { inset: 19.17% auto auto 15.52%; width: 48.51%; height: 36.25%; border-radius: 11% / 15%;
+      border: 1px solid #ffffff85; background: #ffffff19; backdrop-filter: blur(6px);
+      box-shadow: inset 0 0 20px #ffffff57; padding: 4%; display: flex; flex-direction: column; justify-content: space-between; }
+    .fallback-lens strong { writing-mode: vertical-rl; font-size: clamp(16px, 4vw, 38px); }
+    .fallback-lens span { font-size: clamp(10px, 2vw, 15px); }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+    .controls[hidden] { display: none; }
+    .controls label { flex: 1 1 175px; padding: 12px 16px; border: 1px solid #343744; border-radius: 16px; background: #1c1e28; }
+    output { float: right; font-variant-numeric: tabular-nums; }
+    input { width: 100%; margin: 10px 0 2px; accent-color: #b6c8ff; }
+    small { display: block; color: #b8bac7; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Liquid Glass</h1>
+    <p>Откройте этот HTML с диска и меняйте преломление, цветные края и блик. Изображение и движок уже внутри файла.</p>
+    <figure>
+      <img id="scene" src="@@IMAGE@@" alt="Красные складки на тёмно-синем фоне">
+      <div class="fallback-lens" aria-hidden="true"><strong>Clarity</strong><span>A fold of red silk<br>against the blue.</span></div>
+      <liquid-glass id="glass" aria-hidden="true" style="width:100%;max-width:720px"
+        x="286.379429" y="268.517669"
+        width="349.241141" height="260.964661" radius="30"
+        refraction="100" dispersion="63" highlight="100" blur="0"
+        heading="Clarity" caption="A fold of red silk&#10;against the blue."
+        direction="vertical" color="#ffffff"
+        zoom="1.15705" pan-x="-0.013173" pan-y="-0.063867"></liquid-glass>
+    </figure>
+    <div class="controls" id="controls" hidden>
+      <label>Преломление <output for="refraction">100</output><input id="refraction" type="range" min="0" max="145" value="100"></label>
+      <label>Дисперсия <output for="dispersion">63</output><input id="dispersion" type="range" min="0" max="250" value="63"></label>
+      <label>Блик <output for="highlight">100</output><input id="highlight" type="range" min="0" max="200" value="100"></label>
+    </div>
+    <small id="status" role="status">Статический режим. Для интерактивного эффекта нужен WebGL 2.</small>
+    <small>Движок и изображение Clarity из инструмента Amir Mushich.</small>
+  </main>
+  <script>
+    const probe = document.createElement('canvas').getContext('webgl2');
+    if (probe) {
+      probe.getExtension('WEBGL_lose_context')?.loseContext();
+@@ENGINE@@
+    }
+  </script>
+  <script>
+    const glass = document.querySelector('#glass');
+    const scene = document.querySelector('#scene');
+    const stage = glass.closest('figure');
+    const status = document.querySelector('#status');
+    const controls = document.querySelector('#controls');
+
+    function showFallback() {
+      delete stage.dataset.ready;
+      controls.hidden = true;
+      status.textContent = 'Статический режим. Для интерактивного эффекта нужен WebGL 2.';
+    }
+
+    if (glass.canvas) {
+      glass.addEventListener('ready', () => {
+        stage.dataset.ready = '';
+        controls.hidden = false;
+        status.textContent = 'WebGL 2 · параметры применяются сразу';
+      });
+      glass.addEventListener('error', showFallback);
+      glass.canvas.addEventListener('webglcontextlost', showFallback);
+      controls.addEventListener('input', ({ target }) => {
+        glass.setAttribute(target.id, target.value);
+        target.parentElement.querySelector('output').value = target.value;
+      });
+      glass.setAttribute('src', scene.getAttribute('src'));
+    }
+  </script>
+</body>
+</html>
