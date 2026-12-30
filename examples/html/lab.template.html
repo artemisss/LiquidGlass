@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liquid Glass · Лаборатория</title>
+<style>@@CSS@@</style>
+<style>
+html{overflow-x:clip}
+body{margin:0;background:#f1f3f7;color:#151820;font:16px system-ui;min-height:100svh;display:grid;place-items:center}
+main{display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:6%;width:min(1100px,92%);margin:32px auto}
+figure{position:relative;margin:0;overflow:hidden;border-radius:36px;box-shadow:0 20px 50px #17274d25;aspect-ratio:1;background:center/cover}
+liquid-glass{visibility:hidden}
+.ready liquid-glass{visibility:visible}
+#handle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);cursor:grab;touch-action:none;background:#ffffff35;backdrop-filter:blur(7px);border:1px solid #ffffff99}
+.ready #handle{background:transparent;backdrop-filter:none;border:none}
+#handle:active{cursor:grabbing}
+button{cursor:pointer}
+button:focus-visible{outline:3px solid #ffb300}
+figure nav{position:absolute;bottom:5%;left:0;width:100%;display:flex;justify-content:center;gap:10px}
+nav button{min-height:44px;padding-inline:clamp(9px,3vw,20px)}
+nav button[aria-pressed=true]{outline:2px solid white;outline-offset:2px}
+#handle:active{box-shadow:inset 0 0 26px #ffffff80}
+.sliders{display:none}
+main:has(.ready) .sliders{display:grid;gap:15px;margin-bottom:22px}
+.sliders label{font-size:16px}
+#controls{position:relative}
+#controls::before{content:"";position:absolute;bottom:6px;left:3px;width:160px;height:34px;background:linear-gradient(110deg,#94d6ff,#d7baff);border-radius:50%;filter:blur(15px);pointer-events:none}
+@keyframes enter{from{opacity:0;translate:0 14px}}
+@media(prefers-reduced-motion:no-preference){
+  figure,section,.sliders{animation:enter .55s ease-out backwards}
+  section{animation-delay:80ms}
+}
+h1{font-weight:700;font-size:clamp(36px,5vw,68px);letter-spacing:-.065em;margin:0}
+#hint{color:#535e70;line-height:1.5;margin:10px 0 32px}
+@media(max-width:740px){main{grid-template-columns:1fr;gap:24px;max-width:530px;margin:16px auto}figure{border-radius:24px}p{margin-bottom:14px}}
+#gallery{width:min(1100px,92%);margin:26px auto 80px;border-top:1px solid #ccd2dc;padding-top:32px}
+#gallery > h2,#kit > h2{font-size:clamp(28px,4vw,46px);letter-spacing:-.05em;font-weight:700;margin-bottom:24px}
+body.lilac{background:#e2d6fa}
+#kit{width:min(1100px,92%);padding-bottom:100px}
+#GlassSearch{max-width:460px;margin-bottom:32px;position:relative;z-index:3}
+.sample-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.sample-grid article{padding:24px;border-radius:28px;background:linear-gradient(130deg,#ffffffbf,#caddff99)}
+.sample-grid article:nth-child(3n+2){background:linear-gradient(135deg,#fff9,#f7cbd999)}
+.sample-grid article:nth-child(3n){background:linear-gradient(135deg,#fff9,#a2e2da88)}
+.sample-grid h3{font-size:21px;font-weight:650;letter-spacing:-.03em}
+.sample-grid code{font-size:13px;color:#526179}
+#GlassAccordion{overflow-wrap:anywhere}
+#GlassAccordion .sample{align-items:stretch}
+.sample{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:150px;padding-top:20px}
+#GlassCarousel{grid-column:1/-1}
+#kit-link{display:inline-block;margin-bottom:18px;color:#2854ae;font-weight:500}
+.favorite-dialog{font-family:system-ui,sans-serif;letter-spacing:normal}
+.favorite-dialog [data-slot="dialog-title"],.favorite-dialog h2{font-size:18px;line-height:24px;font-weight:600;text-wrap:balance}
+.favorite-dialog p{font-size:15px;line-height:21px;font-weight:400;text-wrap:balance}
+.favorite-dialog button{font:600 15px/20px system-ui,sans-serif}
+@media(max-width:850px){#kit{max-width:530px}.sample-grid{grid-template-columns:minmax(0,1fr)}.sample-grid article{padding:16px}}
+.editor{display:grid;grid-template-columns:1.5fr 1fr;gap:6%;align-items:center}
+.artwork{position:relative;isolation:isolate;overflow:hidden;border-radius:32px;aspect-ratio:1.22;padding:6%;display:flex;flex-direction:column;align-items:flex-start}
+.artwork img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.cover-title{margin-top:auto;width:100%;padding:5%;border-radius:24px}
+.cover-title strong{display:block;font-size:clamp(24px,3.4vw,44px);letter-spacing:-.045em;line-height:1.1;overflow-wrap:anywhere}
+.cover-title span{display:block;font-size:14px;margin-top:8px}
+.options{display:flex;flex-direction:column;gap:20px;align-items:flex-start;min-width:0}
+@media(max-width:850px){
+  #gallery{max-width:530px}
+  .editor{grid-template-columns:100%;gap:26px}
+  .artwork{aspect-ratio:1}
+}
+</style>
+<main id="optics">
+<figure>
+<liquid-glass id="glass" src="@@IMAGE@@"></liquid-glass>
+<button id="handle" aria-label="Переместить линзу стрелками"></button>
+<nav aria-label="Форма линзы">
+</nav>
+</figure>
+<section>
+<h1>Liquid Glass</h1>
+<a id="kit-link" href="#kit">Все компоненты ↓</a>
+<p id="hint">Попробуйте три формы стекла.</p>
+<div id="controls"></div>
+</section>
+</main>
+<section id="gallery"></section>
+<section id="kit"></section>
+<script>@@CONTROLS@@</script>
+<script>
+const scene = document.querySelector('figure');
+const glass = document.querySelector('#glass');
+const handle = document.querySelector('#handle');
+scene.style.backgroundImage = 'url(' + glass.getAttribute('src') + ')';
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let x, y, width, height, radius, frame;
+let activeShape;
+function beginMove() {
+  cancelAnimationFrame(frame);
+  drawShape([...activeShape,x,y]);
+}
+function move(cx, cy) {
+  x = Math.max(width/2, Math.min(720-width/2, cx));
+  y = Math.max(height/2, Math.min(540-height/2, cy));
+  handle.style.left = x/7.2 + '%';
+  handle.style.top = y/7.2 + '%';
+  glass.setAttribute('x', x);
+  glass.setAttribute('y', y);
+}
+function drawShape(dimensions) {
+  [width,height,radius] = dimensions;
+  handle.style.width = width/7.2 + '%';
+  handle.style.height = height/7.2 + '%';
+  handle.style.borderRadius = dimensions[2]/width*100 + '% / ' + dimensions[2]/height*100 + '%';
+  // Обновляем геометрию одним кадром WebGL.
+  const ready = glass.ready;
+  if (ready) glass.ready = false;
+  ['width','height','radius'].forEach((key,i) => glass.setAttribute(key, dimensions[i]));
+  move(dimensions[3],dimensions[4]);
+  if (ready) {
+    glass.ready = true;
+    glass.render();
+  }
+}
+function selectShape(index) {
+  cancelAnimationFrame(frame);
+  activeShape = [[300,300,150],[470,120,60],[410,320,55]][index];
+  const target = [...activeShape,360,315];
+  if (!width || reducedMotion.matches) return drawShape(target);
+  const start = [width,height,radius,x,y];
+  const began = performance.now();
+  function animate(now) {
+    const t = Math.min(1,Math.max(0,(now-began)/460));
+    const progress = 1 - (1-t)**3 * (1-2.4*t);
+    drawShape(target.map((value,i) => start[i]+(value-start[i])*progress));
+    if (t < 1) frame = requestAnimationFrame(animate);
+  }
+  frame = requestAnimationFrame(animate);
+}
+let drag;
+handle.onpointerdown = event => {
+  beginMove();
+  handle.setPointerCapture(event.pointerId);
+  drag = [event.clientX,event.clientY,x,y];
+};
+handle.onpointermove = event => {
+  if (!handle.hasPointerCapture(event.pointerId)) return;
+  const scale = 720 / scene.clientWidth;
+  move(drag[2]+(event.clientX-drag[0])*scale, drag[3]+(event.clientY-drag[1])*scale);
+};
+handle.onkeydown = event => {
+  const step = {ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[event.key];
+  if (step) {
+    beginMove();
+    event.preventDefault();
+    move(x+step[0],y+step[1]);
+  }
+};
+window.mountControls(glass, selectShape);
+const hint = document.querySelector('#hint');
+hint.textContent = 'Упрощённый режим CSS. Выберите форму и перетащите стекло.';
+glass.addEventListener('ready', () => {
+  scene.classList.add('ready');
+  hint.textContent = 'Перетащите линзу по изображению и настройте, как стекло преломляет свет.';
+});
+if (document.createElement('canvas').getContext('webgl2')) {
+@@ENGINE@@
+}
+</script>
+</html>
